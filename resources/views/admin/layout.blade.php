@@ -40,6 +40,8 @@
         .tag-chip button { border:0; background:transparent; color:inherit; line-height:1; padding:0 .25rem; font-size:1.05rem; }
         .tag-chip button:hover { color:#dc3545; }
         .tag-input-field { flex:1 1 140px; min-width:140px; border:0; outline:0; padding:.15rem 0; background:transparent; }
+        .ql-editor iframe.ql-drive-embed { display:block; width:100%; height:360px; border:1px solid #dee2e6; border-radius:.375rem; pointer-events:none; background:#f8f9fa; }
+        .ql-toolbar .ql-drive { width:auto !important; padding:0 .5rem !important; font-size:13px; font-weight:600; }
         .dashboard-chart-scroll { overflow-x:auto; }
         .dashboard-chart-svg { display:block; width:100%; min-width:720px; height:auto; }
     </style>
@@ -116,6 +118,107 @@
     }
     Quill.register(ImageBlot, true);
 
+    // Embed Google Drive/Docs (iframe pratinjau) sebagai blok tersendiri di isi halaman.
+    var BlockEmbed = Quill.import('blots/block/embed');
+    class DriveEmbedBlot extends BlockEmbed {
+        static create(value) {
+            var node = super.create();
+            node.setAttribute('src', value);
+            node.setAttribute('frameborder', '0');
+            return node;
+        }
+        static value(node) {
+            return node.getAttribute('src');
+        }
+    }
+    DriveEmbedBlot.blotName = 'driveEmbed';
+    DriveEmbedBlot.tagName = 'iframe';
+    DriveEmbedBlot.className = 'ql-drive-embed';
+    Quill.register(DriveEmbedBlot);
+
+    function driveEmbedUrl(input) {
+        var m;
+        var url = input.trim();
+        if ((m = url.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i))) url = m[1].replace(/&amp;/g, '&');
+        if (!/^https:\/\/(drive|docs)\.google\.com\//.test(url)) return null;
+        if ((m = url.match(/\/(document|spreadsheets|presentation)\/d\/([\w-]+)/))) return 'https://docs.google.com/' + m[1] + '/d/' + m[2] + '/preview';
+        if ((m = url.match(/\/folders\/([\w-]+)/)) || (m = url.match(/embeddedfolderview\?id=([\w-]+)/))) return 'https://drive.google.com/embeddedfolderview?id=' + m[1];
+        if ((m = url.match(/\/file\/d\/([\w-]+)/)) || (m = url.match(/[?&]id=([\w-]+)/))) return 'https://drive.google.com/file/d/' + m[1] + '/preview';
+        return null;
+    }
+
+    var driveModalEl = document.createElement('div');
+    driveModalEl.className = 'modal fade';
+    driveModalEl.tabIndex = -1;
+    driveModalEl.innerHTML = '<div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">' +
+        '<div class="modal-header"><h5 class="modal-title">Sisipkan file Google Drive</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>' +
+        '<div class="modal-body">' +
+        '<label class="form-label fw-semibold" for="drive_modal_url">Tautan berbagi Google Drive</label>' +
+        '<input type="text" id="drive_modal_url" class="form-control" placeholder="https://drive.google.com/file/d/.../view">' +
+        '<div class="form-text" data-drive-modal-status>Mendukung file (PDF, gambar, video), Google Docs/Sheets/Slides, dan folder. Atur akses ke &quot;Siapa saja yang memiliki link&quot;.</div>' +
+        '<iframe class="w-100 border rounded mt-3 d-none" style="height:300px" title="Pratinjau Google Drive" referrerpolicy="no-referrer"></iframe>' +
+        '</div>' +
+        '<div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-outline-primary" data-drive-modal-check>Cek tautan</button><button type="button" class="btn btn-pa" data-drive-modal-insert disabled>Sisipkan</button></div>' +
+        '</div></div>';
+    document.body.appendChild(driveModalEl);
+    var driveModal = new bootstrap.Modal(driveModalEl);
+    var driveModalInput = driveModalEl.querySelector('input');
+    var driveModalStatus = driveModalEl.querySelector('[data-drive-modal-status]');
+    var driveModalPreview = driveModalEl.querySelector('iframe');
+    var driveModalInsert = driveModalEl.querySelector('[data-drive-modal-insert]');
+    var driveTarget = null;
+
+    function checkDriveModal() {
+        var embed = driveEmbedUrl(driveModalInput.value);
+        driveModalStatus.className = 'form-text';
+        driveModalInsert.disabled = !embed;
+        driveModalInsert.dataset.embed = embed || '';
+        if (!driveModalInput.value.trim()) {
+            driveModalPreview.classList.add('d-none');
+            return;
+        }
+        if (!embed) {
+            driveModalStatus.textContent = 'Tautan tidak dikenali. Gunakan tautan berbagi dari drive.google.com atau docs.google.com.';
+            driveModalStatus.classList.add('text-danger');
+            driveModalPreview.classList.add('d-none');
+            return;
+        }
+        driveModalStatus.textContent = 'Tautan valid. Jika pratinjau meminta login, ubah akses file di Google Drive.';
+        driveModalStatus.classList.add('text-success');
+        driveModalPreview.src = embed;
+        driveModalPreview.classList.remove('d-none');
+    }
+
+    driveModalEl.querySelector('[data-drive-modal-check]').addEventListener('click', checkDriveModal);
+    driveModalInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') { event.preventDefault(); checkDriveModal(); }
+    });
+    driveModalInsert.addEventListener('click', function () {
+        if (!driveTarget || !driveModalInsert.dataset.embed) return;
+        var quill = driveTarget.quill;
+        var index = driveTarget.range ? driveTarget.range.index : Math.max(0, quill.getLength() - 1);
+        quill.insertEmbed(index, 'driveEmbed', driveModalInsert.dataset.embed, 'user');
+        quill.setSelection(index + 1, 0, 'user');
+        driveModal.hide();
+    });
+    driveModalEl.addEventListener('hidden.bs.modal', function () {
+        driveModalPreview.removeAttribute('src');
+        driveModalPreview.classList.add('d-none');
+    });
+
+    function openDriveModal(quill) {
+        driveTarget = { quill: quill, range: quill.getSelection() || quill.savedRange };
+        driveModalInput.value = '';
+        driveModalInsert.disabled = true;
+        driveModalInsert.dataset.embed = '';
+        driveModalStatus.className = 'form-text';
+        driveModal.show();
+        driveModalEl.addEventListener('shown.bs.modal', function focusInput() {
+            driveModalInput.focus();
+            driveModalEl.removeEventListener('shown.bs.modal', focusInput);
+        });
+    }
+
     var imageToolbar = document.createElement('div');
     imageToolbar.className = 'img-toolbar';
     [['imgalign', 'left', 'Kiri'], ['imgalign', 'center', 'Tengah'], ['imgalign', 'right', 'Kanan'], ['imgalign', '', 'Normal'], ['sep'],
@@ -177,8 +280,16 @@
         var target = document.getElementById(el.dataset.target);
         var quill = new Quill(el, {
             theme: 'snow',
-            modules: { toolbar: [[{ header: [2, 3, false] }], ['bold', 'italic', 'underline'], [{ list: 'ordered' }, { list: 'bullet' }], [{ align: [] }], ['blockquote', 'link'], ['clean']] }
+            modules: {
+                toolbar: {
+                    container: [[{ header: [2, 3, false] }], ['bold', 'italic', 'underline'], [{ list: 'ordered' }, { list: 'bullet' }], [{ align: [] }], ['blockquote', 'link'], ['drive'], ['clean']],
+                    handlers: { drive: function () { openDriveModal(quill); } }
+                }
+            }
         });
+        var driveButton = quill.getModule('toolbar').container.querySelector('.ql-drive');
+        driveButton.textContent = 'Drive';
+        driveButton.title = 'Sisipkan file Google Drive';
         quill.root.addEventListener('click', function (event) {
             if (event.target.tagName !== 'IMG') return;
             if (activeImage) activeImage.classList.remove('img-selected');

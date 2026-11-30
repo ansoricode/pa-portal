@@ -842,6 +842,7 @@
 .page-body img.img-w-50 { width: 50%; }
 .page-body img.img-w-75 { width: 75%; }
 .page-body img.img-w-100 { width: 100%; }
+.page-body iframe.ql-drive-embed { display: block; width: 100%; height: clamp(320px, 70vh, 560px); border: 1px solid #dee2e6; border-radius: .5rem; margin: 1rem 0; }
 .page-body::after { content: ""; display: block; clear: both; }
 @media (max-width: 575.98px) {
     .page-body img.img-left, .page-body img.img-right { float: none; display: block; margin: .5rem auto; }
