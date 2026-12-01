@@ -36,6 +36,14 @@ class PageController extends Controller
         ]));
     }
 
+    public function procedure(int $id)
+    {
+        Page::where('section', 'layanan-hukum')->where('slug', 'prosedur')->where('is_active', true)->firstOrFail();
+        $procedure = Document::category('prosedur')->findOrFail($id);
+
+        return view('public.procedure', ['procedure' => $procedure]);
+    }
+
     /** Data tambahan di bawah isi halaman, sesuai slug. Daftar yang bisa membesar dipaginasi + dapat dicari. */
     protected function extra(Request $request, string $section, string $slug): array
     {

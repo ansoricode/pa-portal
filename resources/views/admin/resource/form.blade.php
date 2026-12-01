@@ -76,8 +76,8 @@
                     @elseif($type === 'textarea')
                         <textarea id="f_{{ $name }}" name="{{ $name }}" rows="3" class="form-control {{ $invalid }}">{{ $value }}</textarea>
                     @elseif($type === 'editor')
-                        <div class="quill-editor" data-target="f_{{ $name }}">{!! $value !!}</div>
-                        <textarea id="f_{{ $name }}" name="{{ $name }}" class="d-none">{{ $value }}</textarea>
+                        <div class="quill-editor" data-target="f_{{ $name }}">{!! \App\Support\Html::clean(is_string($value) ? $value : null) !!}</div>
+                        <textarea id="f_{{ $name }}" name="{{ $name }}" class="d-none">{{ is_string($value) ? $value : '' }}</textarea>
                     @elseif($type === 'select')
                         @php $options = isset($f['options_config']) ? config($f['options_config']) : $f['options']; @endphp
                         <select id="f_{{ $name }}" name="{{ $name }}" class="form-select {{ $invalid }}">

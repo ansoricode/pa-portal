@@ -84,6 +84,10 @@
             background-color: #ffffff;
             box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.12);
         }
+        .survey-official-info,
+        .survey-official-copy {
+            min-width: 0;
+        }
         .survey-official-icon {
             display: inline-flex;
             width: 3.25rem;
@@ -876,6 +880,81 @@
 .page-body img.img-w-100 { width: 100%; }
 .page-body iframe.ql-drive-embed { display: block; width: 100%; height: clamp(320px, 70vh, 560px); border: 1px solid #dee2e6; border-radius: .5rem; margin: 1rem 0; }
 .page-body::after { content: ""; display: block; clear: both; }
+.procedure-card {
+    padding: 1.4rem;
+    border: 1px solid #dfeae4;
+    border-radius: 1rem;
+    box-shadow: 0 .4rem 1.2rem rgba(3, 77, 55, .06);
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.procedure-card:hover {
+    border-color: #9dc8b4;
+    box-shadow: 0 .7rem 1.5rem rgba(3, 77, 55, .1);
+    transform: translateY(-2px);
+}
+.procedure-card-number {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: .75rem;
+    background: #e7f3ec;
+    color: var(--pa-primary);
+    font-weight: 700;
+}
+.procedure-card-link {
+    color: var(--pa-primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+.procedure-card-link:hover { color: var(--pa-primary-dark); text-decoration: underline; }
+.procedure-detail-header {
+    background: linear-gradient(135deg, var(--pa-primary-dark), var(--pa-primary));
+    color: #fff;
+}
+.procedure-detail-header p { max-width: 48rem; color: rgba(255, 255, 255, .85); }
+.procedure-detail-label {
+    display: inline-block;
+    padding: .35rem .7rem;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px;
+    font-size: .85rem;
+    font-weight: 600;
+}
+.procedure-guide-body { color: var(--pa-ink); overflow-wrap: anywhere; }
+.procedure-guide-body h2,
+.procedure-guide-body h3,
+.procedure-guide-body h4 { color: var(--pa-primary); margin-top: 1.5rem; }
+.procedure-guide-body li { margin-bottom: .5rem; }
+.procedure-guide-body a {
+    display: inline-block;
+    max-width: 100%;
+    padding: .2rem .65rem;
+    border: 1px solid #a9cdbb;
+    border-radius: .45rem;
+    color: var(--pa-primary-dark);
+    font-weight: 600;
+    text-decoration: underline;
+}
+.procedure-guide-body a:hover { background: #e7f3ec; }
+.procedure-empty {
+    padding: 2rem;
+    border: 1px dashed #b9d1c4;
+    border-radius: .75rem;
+    background: #f7fbf8;
+    color: var(--pa-primary);
+    text-align: center;
+}
+body.high-contrast .procedure-card-number,
+body.high-contrast .procedure-empty,
+body.high-contrast .procedure-guide-body a {
+    background: #000 !important;
+    border: 1px solid #ff0 !important;
+    color: #ff0 !important;
+}
+body.high-contrast .procedure-detail-header { background: #000 !important; }
+body.high-contrast .procedure-guide-body { color: #ff0 !important; }
 @media (max-width: 575.98px) {
     .page-body img.img-left, .page-body img.img-right { float: none; display: block; margin: .5rem auto; }
 }

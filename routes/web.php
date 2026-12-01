@@ -116,6 +116,10 @@ Route::middleware(SecurityHeaders::class)->group(function () use ($loginPath, $a
 
         Route::get('/cari', [SearchController::class, 'index'])->name('search');
 
+        Route::get('/layanan-hukum/prosedur/{id}', [PageController::class, 'procedure'])
+            ->whereNumber('id')
+            ->name('procedures.show');
+
         Route::get('/{section}/{slug?}', [PageController::class, 'show'])
             ->where('section', 'profil|layanan-hukum|transparansi|layanan-publik')
             ->name('page.show');

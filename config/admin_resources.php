@@ -146,6 +146,24 @@ return [
         ],
     ],
 
+    'procedures' => [
+        'group' => 'Layanan Hukum', 'label' => 'Panduan Prosedur Berperkara', 'icon' => 'bi-signpost-split',
+        'model' => Document::class, 'fixed' => ['category' => 'prosedur'],
+        'order' => ['sort_order', 'asc'], 'search' => ['title', 'description'],
+        'filters' => ['is_active' => ['label' => 'Status', 'options' => ['1' => 'Aktif', '0' => 'Nonaktif']]],
+        'hint' => 'Isi panduan langsung di editor. Berkas dan tautan dokumen lama tetap tersimpan, tetapi tidak ditampilkan sebagai unduhan di halaman panduan.',
+        'columns' => ['title' => 'Judul', 'sort_order' => 'Urutan', 'is_active' => 'Aktif'],
+        'fields' => [
+            ['name' => 'title', 'label' => 'Judul Prosedur', 'type' => 'text', 'rules' => 'required|string|max:255'],
+            ['name' => 'description', 'label' => 'Ringkasan', 'type' => 'textarea', 'rules' => 'nullable|string|max:1000'],
+            ['name' => 'guide_content', 'label' => 'Isi Panduan', 'type' => 'editor', 'rules' => 'nullable|string', 'help' => 'Tuliskan penjelasan, persyaratan, dan langkah secara berurutan. Gunakan tombol tautan pada editor untuk menambahkan akses layanan pada langkah yang sesuai.'],
+            ['name' => 'file_path', 'label' => 'Berkas Lama (tidak ditampilkan pada panduan)', 'type' => 'file'],
+            ['name' => 'external_url', 'label' => 'Tautan Dokumen Lama (tidak ditampilkan pada panduan)', 'type' => 'text', 'rules' => 'nullable|url|max:255'],
+            ['name' => 'sort_order', 'label' => 'Urutan', 'type' => 'number', 'default' => 0, 'rules' => 'nullable|integer|min:0'],
+            ['name' => 'is_active', 'label' => 'Tampilkan di halaman publik', 'type' => 'checkbox', 'default' => true],
+        ],
+    ],
+
     'sakip_documents' => [
         'group' => 'Dokumen', 'label' => 'Dokumen SAKIP', 'icon' => 'bi-clipboard-data',
         'model' => Document::class, 'fixed' => ['category' => 'sakip'],

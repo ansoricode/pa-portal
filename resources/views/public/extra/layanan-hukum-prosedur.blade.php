@@ -5,11 +5,16 @@
     <div class="row g-3 mb-3">
         @foreach($documents as $d)
             <div class="col-md-6">
-                <div class="p-3 border rounded bg-light h-100 d-flex flex-column">
-                    <span class="fw-semibold">{{ $documents->firstItem() + $loop->index }}. {{ $d->title }}</span>
-                    @if($d->description)<small class="text-secondary mt-1">{{ $d->description }}</small>@endif
-                    @if($d->url)<a href="{{ $d->url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-pa-primary align-self-start mt-2">Lihat Panduan</a>@endif
-                </div>
+                <article class="procedure-card bg-white h-100 d-flex flex-column">
+                    <span class="procedure-card-number" aria-hidden="true">{{ str_pad($documents->firstItem() + $loop->index, 2, '0', STR_PAD_LEFT) }}</span>
+                    <h3 class="h5 fw-bold text-pa-primary mt-3 mb-2">{{ $d->title }}</h3>
+                    @if($d->description)<p class="text-secondary small mb-3">{{ $d->description }}</p>@endif
+                    @if(!$d->guide_content)<p class="small text-secondary mb-3">Panduan sedang disiapkan.</p>@endif
+                    <a href="{{ route('procedures.show', $d->id) }}" class="procedure-card-link mt-auto align-self-start">
+                        Lihat Panduan <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                        <span class="visually-hidden"> {{ $d->title }}</span>
+                    </a>
+                </article>
             </div>
         @endforeach
     </div>
