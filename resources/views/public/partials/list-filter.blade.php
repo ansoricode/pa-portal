@@ -5,6 +5,9 @@
     $hasFilter = request()->filled('q') || request()->filled('tahun') || request()->filled('tanggal');
 @endphp
 <form method="GET" action="{{ url()->current() }}" class="row g-2 align-items-end mb-3">
+    @foreach(($hiddenFilters ?? []) as $name => $value)
+        <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+    @endforeach
     <div class="col-md-5">
         <label class="form-label small fw-semibold mb-1" for="flt-q">Cari</label>
         <input type="search" id="flt-q" name="q" value="{{ request('q') }}" class="form-control form-control-sm" maxlength="100" placeholder="Kata kunci...">
@@ -26,7 +29,7 @@
     @endif
     <div class="col-auto d-flex gap-2">
         <button class="btn btn-pa-primary btn-sm">Terapkan</button>
-        @if($hasFilter)<a href="{{ url()->current() }}" class="btn btn-outline-secondary btn-sm">Reset</a>@endif
+        @if($hasFilter)<a href="{{ $resetUrl ?? url()->current() }}" class="btn btn-outline-secondary btn-sm">Reset</a>@endif
     </div>
 </form>
 @isset($paginator)

@@ -44,7 +44,10 @@ return [
     'official_categories' => [
         'pejabat' => 'Pejabat',
         'pegawai' => 'Pegawai',
-        'honorer' => 'Tenaga Honorer',
+        'p3k' => 'P3K',
+        'p3k_penuh_waktu' => 'P3K Penuh Waktu',
+        'p3k_paruh_waktu' => 'P3K Paruh Waktu',
+        'ppnpn' => 'PPNPN',
     ],
 
     // Pengaturan situs (tabel `settings`), dikelompokkan untuk form admin

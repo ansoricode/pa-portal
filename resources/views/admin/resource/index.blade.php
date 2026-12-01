@@ -13,7 +13,10 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h4 fw-bold mb-0"><i class="bi {{ $def['icon'] }} me-2" style="color:#056e4f"></i>{{ $def['label'] }}</h1>
-    @if($canCreate)<a href="{{ route('admin.resource.create', $def['key']) }}" class="btn btn-sm btn-pa"><i class="bi bi-plus-lg me-1"></i>Tambah</a>@endif
+    <div class="d-flex flex-wrap gap-2">
+        @if($def['key'] === 'officials')<a href="{{ route('admin.officials.simtepa.index') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-download me-1"></i>Impor SIMTEPA</a>@endif
+        @if($canCreate)<a href="{{ route('admin.resource.create', $def['key']) }}" class="btn btn-sm btn-pa"><i class="bi bi-plus-lg me-1"></i>Tambah</a>@endif
+    </div>
 </div>
 @if(!empty($def['hint']))<div class="alert alert-info small py-2"><i class="bi bi-info-circle me-1"></i>{{ $def['hint'] }}</div>@endif
 

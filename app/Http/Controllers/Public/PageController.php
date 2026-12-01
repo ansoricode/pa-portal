@@ -25,11 +25,14 @@ class PageController extends Controller
         $page = $slug ? $pages->firstWhere('slug', $slug) : $pages->first();
         abort_unless($page, 404);
 
-        return view('public.page', array_merge($this->extra($request, $section, $page->slug), [
-            'section'    => $section,
+        $extraSlug = $section === 'profil' && $page->slug === 'pejabat-pegawai' ? 'pejabat' : $page->slug;
+
+        return view('public.page', array_merge($this->extra($request, $section, $extraSlug), [
+            'section' => $section,
             'sectionCfg' => $sections[$section],
-            'pages'      => $pages,
-            'page'       => $page,
+            'pages' => $pages,
+            'page' => $page,
+            'extraSlug' => $extraSlug,
         ]));
     }
 
@@ -37,20 +40,20 @@ class PageController extends Controller
     protected function extra(Request $request, string $section, string $slug): array
     {
         return match ("$section/$slug") {
-            'profil/yurisdiksi'       => ['jurisdictions' => Jurisdiction::orderBy('sort_order')->orderBy('id')->get()],
-            'profil/pejabat'          => $this->officials($request),
-            'layanan-hukum/jadwal'    => $this->schedules($request),
-            'layanan-hukum/panjar'    => $this->documents($request, 'panjar'),
-            'layanan-hukum/prosedur'  => $this->documents($request, 'prosedur', 12),
-            'layanan-hukum/ghaib'     => $this->summons($request),
+            'profil/yurisdiksi' => ['jurisdictions' => Jurisdiction::orderBy('sort_order')->orderBy('id')->get()],
+            'profil/pejabat' => $this->officials($request),
+            'layanan-hukum/jadwal' => $this->schedules($request),
+            'layanan-hukum/panjar' => $this->documents($request, 'panjar'),
+            'layanan-hukum/prosedur' => $this->documents($request, 'prosedur', 12),
+            'layanan-hukum/ghaib' => $this->summons($request),
             'layanan-hukum/statistik' => $this->documents($request, 'statistik'),
-            'transparansi/sakip'      => $this->documents($request, 'sakip'),
-            'transparansi/keuangan'   => $this->documents($request, 'keuangan'),
-            'transparansi/pbj'        => $this->documents($request, 'pbj'),
-            'transparansi/lhkpn'      => $this->lhkpn($request),
-            'layanan-publik/ppid'      => $this->documents($request, 'ppid'),
+            'transparansi/sakip' => $this->documents($request, 'sakip'),
+            'transparansi/keuangan' => $this->documents($request, 'keuangan'),
+            'transparansi/pbj' => $this->documents($request, 'pbj'),
+            'transparansi/lhkpn' => $this->lhkpn($request),
+            'layanan-publik/ppid' => $this->documents($request, 'ppid'),
             'layanan-publik/pengaduan' => $this->documents($request, 'pengaduan'),
-            'layanan-publik/survei'    => ['indices' => SurveyIndex::orderBy('sort_order')->get()],
+            'layanan-publik/survei' => ['indices' => SurveyIndex::orderBy('sort_order')->get()],
             default => [],
         };
     }
@@ -60,7 +63,7 @@ class PageController extends Controller
     {
         $q = trim((string) $request->query('q', ''));
 
-        return $q === '' ? null : '%' . addcslashes($q, '%_\\') . '%';
+        return $q === '' ? null : '%'.addcslashes($q, '%_\\').'%';
     }
 
     protected function documents(Request $request, string $category, int $perPage = 10): array
@@ -115,15 +118,23 @@ class PageController extends Controller
     protected function officials(Request $request): array
     {
         $like = $this->like($request);
+        $category = $request->query('category');
+        if ($category === '') {
+            $category = null;
+        }
+        abort_unless($category === null || (is_string($category) && array_key_exists($category, config('portal.official_categories'))), 400, 'Kategori tidak valid.');
+
+        $availableOfficialCategories = Official::where('is_active', true)->distinct()->pluck('category');
 
         $officials = Official::where('is_active', true)
             ->when($like, fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('position', 'like', $like)))
-            ->orderByRaw("CASE category WHEN 'pejabat' THEN 1 WHEN 'pegawai' THEN 2 ELSE 3 END")
+            ->when($category !== null, fn ($q) => $q->where('category', $category))
+            ->orderByRaw("CASE category WHEN 'pejabat' THEN 1 WHEN 'pegawai' THEN 2 WHEN 'p3k' THEN 3 WHEN 'p3k_penuh_waktu' THEN 4 WHEN 'p3k_paruh_waktu' THEN 5 WHEN 'ppnpn' THEN 6 ELSE 7 END")
             ->orderBy('sort_order')->orderBy('id')
             ->paginate(12)
             ->withQueryString();
 
-        return ['officials' => $officials];
+        return ['officials' => $officials, 'officialCategory' => $category, 'availableOfficialCategories' => $availableOfficialCategories];
     }
 
     protected function lhkpn(Request $request): array

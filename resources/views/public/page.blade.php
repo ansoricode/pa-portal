@@ -35,7 +35,7 @@
                     <div class="page-body mb-4">{!! $page->content !!}</div>
                 @endif
 
-                @includeIf('public.extra.' . $section . '-' . $page->slug)
+                @includeIf('public.extra.' . $section . '-' . $extraSlug)
 
                 @if($page->image_url && $page->slug !== 'kontak' && ! $imageIsEmbedded)
                     <img src="{{ $page->image_url }}" alt="{{ $page->title }}" class="img-fluid rounded border shadow-sm mt-3">

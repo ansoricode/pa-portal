@@ -96,6 +96,36 @@
             color: var(--pa-primary);
         }
 
+        .official-history-modal {
+            z-index: 1060;
+        }
+        .official-history-modal .btn-close,
+        .official-history-modal .modal-footer .btn {
+            min-width: 44px;
+            min-height: 44px;
+        }
+        .official-history-person {
+            padding: 1rem;
+            border-left: 4px solid var(--pa-secondary);
+            border-radius: 0.5rem;
+            background: var(--pa-primary-light);
+            overflow-wrap: anywhere;
+        }
+        .official-history-list {
+            border: 1px solid var(--pa-line);
+            border-radius: 0.75rem;
+            background: #fff;
+        }
+        .official-history-list li {
+            padding: 0.75rem 1rem;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .official-history-list li + li {
+            border-top: 1px solid var(--pa-line);
+        }
+
         /* Tipografi */
         .font-display { font-family: 'Montserrat', sans-serif; }
 
@@ -721,6 +751,8 @@
         body.high-contrast .bg-white,
         body.high-contrast .bg-light,
         body.high-contrast .modal-content,
+        body.high-contrast .official-history-person,
+        body.high-contrast .official-history-list,
         body.high-contrast footer {
             background-color: #000000 !important;
             color: #ffff00 !important;
@@ -864,19 +896,19 @@
 .page-media-item img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .25s ease; }
 .page-media-item:hover img { transform: scale(1.04); }
 
-.news-pagination nav {
+:is(.news-pagination, .official-pagination) nav {
     padding: 1rem 1.25rem;
     border: 1px solid #e1e9e5;
     border-radius: .875rem;
     background: #fff;
     box-shadow: 0 .35rem 1rem rgba(3, 77, 55, .07);
 }
-.news-pagination .pagination {
+:is(.news-pagination, .official-pagination) .pagination {
     justify-content: center;
     flex-wrap: wrap;
     gap: .35rem;
 }
-.news-pagination .page-link {
+:is(.news-pagination, .official-pagination) .page-link {
     display: inline-flex;
     min-width: 2.5rem;
     min-height: 2.5rem;
@@ -890,30 +922,45 @@
     font-weight: 600;
     transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
-.news-pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+:is(.news-pagination, .official-pagination) .page-item:not(.active):not(.disabled) .page-link:hover {
     transform: translateY(-1px);
     border-color: var(--pa-primary);
     background: var(--pa-primary-light);
     color: var(--pa-primary-dark);
 }
-.news-pagination .page-item.active .page-link {
+:is(.news-pagination, .official-pagination) .page-item.active .page-link {
     border-color: var(--pa-primary);
     background: var(--pa-primary);
     box-shadow: inset 0 -3px 0 var(--pa-secondary);
     color: #fff;
 }
-.news-pagination .page-item.disabled .page-link {
+:is(.news-pagination, .official-pagination) .page-item.disabled .page-link {
     border-color: #e7ece9;
     background: #f7f9f8;
     color: #89968f;
 }
-.news-pagination .page-link:focus-visible {
+:is(.news-pagination, .official-pagination) .page-link:focus-visible {
     outline: 3px solid var(--pa-secondary);
     outline-offset: 2px;
     box-shadow: none;
 }
 @media (max-width: 767.98px) {
-    .news-pagination nav { padding: .875rem; }
-    .news-pagination nav > small { width: 100%; text-align: center; }
-    .news-pagination .page-link { min-width: 2.25rem; padding: .4rem .55rem; font-size: .875rem; }
+    :is(.news-pagination, .official-pagination) nav { padding: .875rem; }
+    :is(.news-pagination, .official-pagination) nav > small { width: 100%; text-align: center; }
+    :is(.news-pagination, .official-pagination) .page-link { min-width: 2.25rem; padding: .4rem .55rem; font-size: .875rem; }
+}
+body.high-contrast .official-pagination .page-link {
+    background: #000 !important;
+    border-color: #ff0 !important;
+}
+body.high-contrast .official-pagination .page-item.active .page-link {
+    background: #ff0 !important;
+    color: #000 !important;
+}
+body.high-contrast .official-pagination .page-item.disabled .page-link {
+    color: #bfbfbf !important;
+    border-color: #bfbfbf !important;
+}
+body.high-contrast .official-pagination nav > small {
+    color: #ff0 !important;
 }

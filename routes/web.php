@@ -3,11 +3,12 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ComplianceController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FooterController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\ResourceController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SettingController;
-use App\Http\Controllers\Admin\FooterController;
+use App\Http\Controllers\Admin\SimtepaImportController;
 use App\Http\Controllers\Admin\TwoFactorChallengeController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Public\AnnouncementController;
@@ -80,6 +81,12 @@ Route::middleware(SecurityHeaders::class)->group(function () use ($loginPath, $a
             Route::post('monitoring-kepatuhan/{code}/check-link', [ComplianceController::class, 'checkLink'])
                 ->where('code', '[a-z0-9_]+')
                 ->name('compliance.check-link');
+
+            Route::get('officials/import-simtepa', [SimtepaImportController::class, 'index'])->name('officials.simtepa.index');
+            Route::post('officials/import-simtepa/preview', [SimtepaImportController::class, 'preview'])
+                ->middleware('throttle:10,1')
+                ->name('officials.simtepa.preview');
+            Route::post('officials/import-simtepa', [SimtepaImportController::class, 'store'])->name('officials.simtepa.store');
 
             // CRUD generik (config/admin_resources.php) — izin dicek per peran di ResourceController
             Route::get('{resource}', [ResourceController::class, 'index'])->name('resource.index');

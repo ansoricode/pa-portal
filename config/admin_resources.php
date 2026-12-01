@@ -206,7 +206,7 @@ return [
             ['name' => 'position', 'label' => 'Jabatan', 'type' => 'text', 'rules' => 'required|string|max:150'],
             ['name' => 'rank', 'label' => 'Pangkat/Golongan', 'type' => 'text', 'rules' => 'nullable|string|max:100'],
             ['name' => 'nip', 'label' => 'NIP (opsional, tidak ditampilkan publik)', 'type' => 'text', 'rules' => 'nullable|string|max:30'],
-            ['name' => 'category', 'label' => 'Kategori', 'type' => 'select', 'options_config' => 'portal.official_categories', 'rules' => 'required|in:pejabat,pegawai,honorer'],
+            ['name' => 'category', 'label' => 'Kategori', 'type' => 'select', 'options_config' => 'portal.official_categories', 'rules' => 'required|in:pejabat,pegawai,p3k,p3k_penuh_waktu,p3k_paruh_waktu,ppnpn'],
             ['name' => 'photo', 'label' => 'Foto', 'type' => 'image'],
             ['name' => 'tmt', 'label' => 'TMT Jabatan', 'type' => 'date', 'rules' => 'nullable|date'],
             ['name' => 'education', 'label' => 'Riwayat Pendidikan', 'type' => 'textarea', 'rules' => 'nullable|string|max:2000'],
