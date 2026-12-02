@@ -11,6 +11,7 @@
     $imageIsEmbedded = $page->image && str_contains($page->content ?? '', 'storage/' . $page->image);
     $galleryMedia = collect($page->media ?? [])
         ->reject(fn ($path) => str_contains($page->content ?? '', 'storage/' . $path));
+    $isJusticeRights = $section === 'layanan-hukum' && in_array($page->slug, ['hak', 'hak-pencari-keadilan'], true);
 @endphp
 <div class="container-lg py-5">
     <h1 class="font-display h2 fw-bold text-pa-primary mb-4">{{ $sectionCfg['heading'] }}</h1>
@@ -32,7 +33,13 @@
                 <h2 class="font-display h3 fw-bold text-pa-primary border-bottom border-2 border-pa-secondary pb-2 mb-4">{{ $page->title }}</h2>
 
                 @if($page->content)
-                    <div class="page-body mb-4">{!! $page->content !!}</div>
+                    @if($isJusticeRights)
+                        <nav class="justice-rights-toc mb-4" aria-label="Daftar isi hak pencari keadilan" hidden>
+                            <h3 class="h6 fw-bold mb-3"><i class="bi bi-list-ul me-2" aria-hidden="true"></i>Daftar Isi</h3>
+                            <ol class="justice-rights-toc-list mb-0"></ol>
+                        </nav>
+                    @endif
+                    <div class="page-body mb-4 {{ $isJusticeRights ? 'justice-rights-body' : '' }}">{!! $page->content !!}</div>
                 @endif
 
                 @includeIf('public.extra.' . $section . '-' . $extraSlug)
@@ -60,3 +67,32 @@
     </div>
 </div>
 @endsection
+@if($isJusticeRights && $page->content)
+    @push('scripts')
+        <script nonce="{{ $cspNonce ?? '' }}">
+            const rightsBody = document.querySelector('.justice-rights-body');
+            const rightsToc = document.querySelector('.justice-rights-toc');
+            const rightsTocList = rightsToc.querySelector('ol');
+            const rightsHeadings = Array.from(rightsBody.querySelectorAll('h2')).filter(heading => heading.textContent.trim());
+
+            if (rightsHeadings.length > 1) {
+                rightsHeadings.forEach((heading, index) => {
+                    if (!heading.id) {
+                        let id = `hak-pencari-keadilan-bagian-${index + 1}`;
+                        while (document.getElementById(id)) {
+                            id += '-bagian';
+                        }
+                        heading.id = id;
+                    }
+                    const item = document.createElement('li');
+                    const link = document.createElement('a');
+                    link.href = `#${heading.id}`;
+                    link.textContent = heading.textContent.trim();
+                    item.appendChild(link);
+                    rightsTocList.appendChild(item);
+                });
+                rightsToc.hidden = false;
+            }
+        </script>
+    @endpush
+@endif
