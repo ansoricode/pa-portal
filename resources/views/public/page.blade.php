@@ -39,7 +39,7 @@
                             <ol class="justice-rights-toc-list mb-0"></ol>
                         </nav>
                     @endif
-                    <div class="page-body mb-4 {{ $isJusticeRights ? 'justice-rights-body' : '' }}">{!! $page->content !!}</div>
+                    <div class="page-body mb-4 {{ $isJusticeRights ? 'justice-rights-body' : '' }} {{ $section === 'layanan-hukum' && $page->slug === 'ecourt' ? 'ecourt-body' : '' }}">{!! $page->content !!}</div>
                 @endif
 
                 @includeIf('public.extra.' . $section . '-' . $extraSlug)

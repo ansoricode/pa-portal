@@ -923,8 +923,12 @@
     font-weight: 600;
 }
 .procedure-guide-body,
+.ecourt-body,
 .justice-rights-body { color: var(--pa-ink); }
 .procedure-guide-body { overflow-wrap: anywhere; }
+.ecourt-body h2,
+.ecourt-body h3,
+.ecourt-body h4,
 .justice-rights-body h2,
 .justice-rights-body h3,
 .justice-rights-body h4 { color: var(--pa-primary); }
@@ -986,6 +990,7 @@ body.high-contrast .procedure-guide-body a {
 }
 body.high-contrast .procedure-detail-header { background: #000 !important; }
 body.high-contrast .procedure-guide-body,
+body.high-contrast .ecourt-body,
 body.high-contrast .justice-rights-body { color: #ff0 !important; }
 body.high-contrast .justice-rights-toc { background: #000 !important; border-color: #ff0 !important; color: #ff0 !important; }
 @media (max-width: 575.98px) {
