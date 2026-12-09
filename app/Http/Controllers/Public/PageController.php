@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\CourtSchedule;
 use App\Models\Document;
+use App\Models\FinancialReportCategory;
 use App\Models\Jurisdiction;
 use App\Models\Official;
 use App\Models\Page;
 use App\Models\PanggilanGhaib;
+use App\Models\SakipCategory;
 use App\Models\SurveyIndex;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PageController extends Controller
 {
@@ -55,9 +58,9 @@ class PageController extends Controller
             'layanan-hukum/prosedur' => $this->documents($request, 'prosedur', 12),
             'layanan-hukum/ghaib' => $this->summons($request),
             'layanan-hukum/statistik' => $this->documents($request, 'statistik'),
-            'transparansi/sakip' => $this->documents($request, 'sakip'),
-            'transparansi/keuangan' => $this->documents($request, 'keuangan'),
-            'transparansi/pbj' => $this->documents($request, 'pbj'),
+            'transparansi/sakip' => $this->transparencyDocuments($request, 'sakip'),
+            'transparansi/keuangan' => $this->transparencyDocuments($request, 'keuangan'),
+            'transparansi/pbj' => $this->transparencyDocuments($request, 'pbj'),
             'transparansi/lhkpn' => $this->lhkpn($request),
             'layanan-publik/ppid' => $this->documents($request, 'ppid'),
             'layanan-publik/pengaduan' => $this->documents($request, 'pengaduan'),
@@ -89,6 +92,141 @@ class PageController extends Controller
             ->withQueryString();
 
         return ['documents' => $documents, 'years' => $years];
+    }
+
+    protected function transparencyDocuments(Request $request, string $category): array
+    {
+        if (in_array($category, ['keuangan', 'sakip'], true)) {
+            return $this->categorizedTransparencyDocuments($request, $category);
+        }
+
+        $like = $this->like($request);
+        $year = (int) $request->query('tahun');
+        $years = Document::where('category', $category)->where('is_active', true)
+            ->whereNotNull('year')->distinct()->orderByDesc('year')->pluck('year');
+
+        $query = Document::where('category', $category)->where('is_active', true)
+            ->when($like, fn ($q) => $q->where(fn ($w) => $w->where('title', 'like', $like)
+                ->orWhere('description', 'like', $like)->orWhere('period', 'like', $like)))
+            ->when($year > 0, fn ($q) => $q->where('year', $year));
+
+        $groups = (clone $query)
+            ->selectRaw('LOWER(TRIM(title)) as group_key, MIN(sort_order) as group_order, MIN(id) as group_id')
+            ->groupByRaw('LOWER(TRIM(title))')
+            ->orderBy('group_order')->orderBy('group_id')
+            ->paginate(10)
+            ->withQueryString();
+
+        $documents = (clone $query)
+            ->whereIn(DB::raw('LOWER(TRIM(title))'), $groups->pluck('group_key'))
+            ->selectRaw('documents.*, LOWER(TRIM(title)) as group_key')
+            ->orderBy('sort_order')->orderBy('id')
+            ->get()
+            ->groupBy('group_key');
+
+        $groups->through(function ($group) use ($documents) {
+            $items = $documents->get($group->group_key);
+
+            return [
+                'title' => trim($items->first()->title),
+                'documents' => $items->sortByDesc(function (Document $document) {
+                    preg_match_all('/\d{4}/', (string) $document->period, $matches);
+
+                    return $matches[0] ? max(array_map('intval', $matches[0])) : ($document->year ?? 0);
+                })->values(),
+            ];
+        });
+
+        return ['documentGroups' => $groups, 'years' => $years];
+    }
+
+    protected function categorizedTransparencyDocuments(Request $request, string $category): array
+    {
+        [$categoryModel, $categoryTable, $categoryColumn, $categoryRelation] = $category === 'sakip'
+            ? [SakipCategory::class, 'sakip_categories', 'sakip_category_id', 'sakipCategory']
+            : [FinancialReportCategory::class, 'financial_report_categories', 'financial_report_category_id', 'financialReportCategory'];
+        $like = $this->like($request);
+        $year = (int) $request->query('tahun');
+        $categoryParameter = $request->query('kategori');
+        abort_unless(
+            $categoryParameter === null
+            || $categoryParameter === ''
+            || (is_string($categoryParameter)
+                && ctype_digit($categoryParameter)
+                && $categoryModel::whereKey($categoryParameter)->exists()),
+            400,
+            'Kategori laporan tidak valid.',
+        );
+        $categoryId = $categoryParameter === null || $categoryParameter === '' ? null : (int) $categoryParameter;
+
+        $years = Document::where('category', $category)->where('is_active', true)
+            ->when($categoryId, fn ($q) => $q->where($categoryColumn, $categoryId))
+            ->whereNotNull('year')->distinct()->orderByDesc('year')->pluck('year');
+        $categories = $categoryModel::orderBy('sort_order')->orderBy('name')->get(['id', 'name']);
+
+        $query = Document::where('category', $category)->where('is_active', true)
+            ->when($like, fn ($q) => $q->where(fn ($w) => $w->where('title', 'like', $like)
+                ->orWhere('description', 'like', $like)
+                ->orWhere('period', 'like', $like)
+                ->orWhereHas($categoryRelation, fn ($query) => $query->where('name', 'like', $like))))
+            ->when($categoryId, fn ($q) => $q->where($categoryColumn, $categoryId))
+            ->when($year > 0, fn ($q) => $q->where('year', $year));
+
+        $groups = (clone $query)
+            ->leftJoin($categoryTable, "documents.$categoryColumn", '=', "$categoryTable.id")
+            ->selectRaw(
+                "documents.$categoryColumn as group_key, COALESCE(MAX($categoryTable.name), ?) as group_title, MIN(COALESCE($categoryTable.sort_order, 2147483647)) as group_order, MIN(documents.id) as group_id",
+                ['Belum dikategorikan'],
+            )
+            ->groupBy("documents.$categoryColumn")
+            ->orderBy('group_order')->orderBy('group_title')->orderBy('group_id')
+            ->paginate(10)
+            ->withQueryString();
+
+        $categoryIds = $groups->pluck('group_key')->filter(fn ($id) => $id !== null)->values();
+        $includesUncategorized = $groups->contains(fn ($group) => $group->group_key === null);
+        $documents = collect();
+
+        if ($categoryIds->isNotEmpty() || $includesUncategorized) {
+            $documents = (clone $query)
+                ->where(function ($q) use ($categoryIds, $includesUncategorized, $categoryColumn): void {
+                    if ($categoryIds->isNotEmpty()) {
+                        $q->whereIn($categoryColumn, $categoryIds);
+                    }
+
+                    if ($includesUncategorized) {
+                        $categoryIds->isNotEmpty()
+                            ? $q->orWhereNull($categoryColumn)
+                            : $q->whereNull($categoryColumn);
+                    }
+                })
+                ->orderBy('sort_order')->orderBy('id')
+                ->get()
+                ->groupBy(fn (Document $document) => $document->$categoryColumn === null
+                    ? 'uncategorized'
+                    : (string) $document->$categoryColumn);
+        }
+
+        $groups->through(function ($group) use ($documents) {
+            $key = $group->group_key === null ? 'uncategorized' : (string) $group->group_key;
+            $items = $documents->get($key, collect());
+
+            return [
+                'title' => $group->group_title,
+                'documents' => $items->sortByDesc(function (Document $document) {
+                    preg_match_all('/\d{4}/', (string) $document->period, $matches);
+
+                    return $matches[0] ? max(array_map('intval', $matches[0])) : ($document->year ?? 0);
+                })->values(),
+            ];
+        });
+
+        return [
+            'documentGroups' => $groups,
+            'years' => $years,
+            'documentCategories' => $categories,
+            'showCategoryFilter' => true,
+        ];
     }
 
     protected function schedules(Request $request): array
@@ -147,6 +285,13 @@ class PageController extends Controller
 
     protected function lhkpn(Request $request): array
     {
+        $reportType = $request->query('jenis', 'lhkpn');
+        abort_unless(is_string($reportType) && in_array($reportType, ['lhkpn', 'lhkasn'], true), 400, 'Jenis laporan tidak valid.');
+
+        if ($reportType === 'lhkasn') {
+            return ['reportType' => $reportType, 'officials' => null];
+        }
+
         $like = $this->like($request);
 
         $officials = Official::where('is_lhkpn', true)->where('is_active', true)
@@ -156,6 +301,6 @@ class PageController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return ['officials' => $officials];
+        return ['reportType' => $reportType, 'officials' => $officials];
     }
 }

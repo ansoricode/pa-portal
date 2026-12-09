@@ -1013,19 +1013,142 @@ body.high-contrast .justice-rights-toc { background: #000 !important; border-col
 .page-media-item img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .25s ease; }
 .page-media-item:hover img { transform: scale(1.04); }
 
-:is(.news-pagination, .official-pagination) nav {
+.document-library-intro {
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #dcece3;
+    border-radius: 1rem;
+    background: linear-gradient(120deg, #f1f8f4, #fafcf9);
+}
+.document-library-eyebrow { display: inline-flex; align-items: center; gap: .45rem; color: #17684e; font-size: .76rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.document-library-intro h3 { margin: .55rem 0 .35rem; color: #173c2e; font-size: 1.2rem; font-weight: 700; }
+.document-library-intro p { margin: 0; color: #526a5e; font-size: .9rem; }
+.document-library-result-count { margin: 1.25rem 0 .75rem; color: #62756b; font-size: .85rem; font-weight: 600; }
+.document-library-groups { display: grid; gap: .75rem; }
+.document-library-group { overflow: hidden; border: 1px solid #dce7e1; border-radius: .85rem; background: #fff; box-shadow: 0 3px 12px rgba(23, 53, 43, .04); }
+.document-library-group[open] { border-color: #b7d8c6; }
+.document-library-group-heading { display: flex; align-items: center; gap: .9rem; padding: 1rem 1.15rem; list-style: none; cursor: pointer; }
+.document-library-group-heading::-webkit-details-marker { display: none; }
+.document-library-group-heading:hover { background: #f7fbf8; }
+.document-library-group-heading:focus-visible, .document-library-link:focus-visible { outline: 3px solid var(--pa-secondary); outline-offset: -3px; }
+.document-library-group-icon { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .75rem; background: #e8f4ed; color: var(--pa-primary); font-size: 1.2rem; }
+.document-library-group-info { display: grid; flex: 1; min-width: 0; gap: .15rem; }
+.document-library-group-title { color: #173c2e; font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.document-library-group-count { color: #65796e; font-size: .8rem; }
+.document-library-chevron { color: #517263; transition: transform .2s ease; }
+.document-library-group[open] .document-library-chevron { transform: rotate(180deg); }
+.document-library-periods { list-style: none; margin: 0; padding: 0 1.15rem .5rem; }
+.document-library-period { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem .25rem; border-top: 1px solid #edf2ef; }
+.document-library-period-info { display: grid; gap: .1rem; min-width: 0; }
+.document-library-period-label { color: #74857c; font-size: .75rem; }
+.document-library-period-value { color: #263f33; font-size: .95rem; font-weight: 700; }
+.document-library-period-description { color: #62756b; font-size: .85rem; overflow-wrap: anywhere; }
+.document-library-link { display: inline-flex; align-items: center; gap: .45rem; flex: none; padding: .5rem .75rem; border: 1px solid #cce3d6; border-radius: .55rem; background: #f4faf6; color: #056e4f; font-size: .85rem; font-weight: 700; text-decoration: none; }
+.document-library-link:hover { border-color: var(--pa-primary); background: #e8f4ed; color: var(--pa-primary-dark); }
+.document-library-unavailable { color: #75867d; font-size: .8rem; }
+.document-library-empty { display: flex; align-items: center; gap: .75rem; padding: 1.25rem; border: 1px dashed #cbdcd2; border-radius: .85rem; color: #62756b; }
+.document-library-empty p { margin: 0; }
+@media (max-width: 575.98px) {
+    .document-library-intro { padding: 1.1rem; }
+    .document-library-group-heading { padding: .9rem; }
+    .document-library-periods { padding-right: .9rem; padding-left: .9rem; }
+    .document-library-period { align-items: flex-start; flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .document-library-chevron { transition: none; }
+}
+body.high-contrast .document-library-intro,
+body.high-contrast .document-library-group,
+body.high-contrast .document-library-group-heading:hover,
+body.high-contrast .document-library-group-icon,
+body.high-contrast .document-library-link,
+body.high-contrast .document-library-empty { background: #000 !important; border-color: #ff0 !important; color: #ff0 !important; }
+body.high-contrast .document-library :is(h3, p, span, i, a) { color: #ff0 !important; }
+body.high-contrast .document-library-period { border-color: #ff0 !important; }
+
+.lhkpn-report-tabs .nav-link {
+    border: 1px solid #d7e5dd;
+    background: #f5f9f6;
+    color: var(--pa-primary);
+    font-weight: 700;
+}
+.lhkpn-report-tabs .nav-link:hover { border-color: var(--pa-primary); }
+.lhkpn-report-tabs .nav-link.active {
+    border-color: var(--pa-primary);
+    background: var(--pa-primary);
+    color: #fff;
+}
+.lhkpn-table-wrap {
+    border: 1px solid #dce7e1;
+    border-radius: .85rem;
+    background: #fff;
+    box-shadow: 0 .25rem .8rem rgba(3, 77, 55, .05);
+}
+.lhkpn-table-wrap:focus-visible { outline: 3px solid var(--pa-secondary); outline-offset: 2px; }
+.lhkpn-table { min-width: 680px; margin-bottom: 0; }
+.lhkpn-table thead th {
+    padding: .85rem;
+    border-bottom: 1px solid #c8ddd0;
+    background: #e8f4ed;
+    color: #173c2e;
+    white-space: nowrap;
+}
+.lhkpn-table tbody td { padding: .8rem .85rem; }
+.lhkpn-year {
+    border: 1px solid #cce3d6;
+    background: #edf7f1;
+    color: #17684e;
+}
+.lhkpn-status {
+    display: inline-flex;
+    align-items: center;
+    padding: .3rem .6rem;
+    border: 1px solid #dce5df;
+    border-radius: 999px;
+    background: #f5f7f6;
+    color: #56675e;
+    font-size: .8rem;
+    font-weight: 600;
+}
+.lhkpn-empty-state {
+    display: flex;
+    align-items: flex-start;
+    gap: .85rem;
+    padding: 1.25rem;
+    border: 1px solid #dcece3;
+    border-radius: .85rem;
+    background: #f5faf7;
+    color: #385448;
+}
+.lhkpn-empty-state > i { color: var(--pa-primary); font-size: 1.25rem; }
+.lhkpn-empty-state p { color: #5e7067; }
+@media (max-width: 575.98px) {
+    .lhkpn-empty-state { padding: 1rem; }
+}
+body.high-contrast .lhkpn-report-tabs .nav-link,
+body.high-contrast .lhkpn-table-wrap,
+body.high-contrast .lhkpn-table th,
+body.high-contrast .lhkpn-table td,
+body.high-contrast .lhkpn-year,
+body.high-contrast .lhkpn-status,
+body.high-contrast .lhkpn-empty-state { background: #000 !important; border-color: #ff0 !important; color: #ff0 !important; }
+body.high-contrast .lhkpn-report-tabs .nav-link.active { background: #ff0 !important; color: #000 !important; }
+body.high-contrast .lhkpn-empty-state > i,
+body.high-contrast .lhkpn-empty-state p { color: #ff0 !important; }
+
+:is(.news-pagination, .official-pagination, .document-library-pagination) nav {
     padding: 1rem 1.25rem;
     border: 1px solid #e1e9e5;
     border-radius: .875rem;
     background: #fff;
     box-shadow: 0 .35rem 1rem rgba(3, 77, 55, .07);
 }
-:is(.news-pagination, .official-pagination) .pagination {
+:is(.news-pagination, .official-pagination, .document-library-pagination) .pagination {
     justify-content: center;
     flex-wrap: wrap;
     gap: .35rem;
 }
-:is(.news-pagination, .official-pagination) .page-link {
+:is(.news-pagination, .official-pagination, .document-library-pagination) .page-link {
     display: inline-flex;
     min-width: 2.5rem;
     min-height: 2.5rem;
@@ -1039,45 +1162,45 @@ body.high-contrast .justice-rights-toc { background: #000 !important; border-col
     font-weight: 600;
     transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
-:is(.news-pagination, .official-pagination) .page-item:not(.active):not(.disabled) .page-link:hover {
+:is(.news-pagination, .official-pagination, .document-library-pagination) .page-item:not(.active):not(.disabled) .page-link:hover {
     transform: translateY(-1px);
     border-color: var(--pa-primary);
     background: var(--pa-primary-light);
     color: var(--pa-primary-dark);
 }
-:is(.news-pagination, .official-pagination) .page-item.active .page-link {
+:is(.news-pagination, .official-pagination, .document-library-pagination) .page-item.active .page-link {
     border-color: var(--pa-primary);
     background: var(--pa-primary);
     box-shadow: inset 0 -3px 0 var(--pa-secondary);
     color: #fff;
 }
-:is(.news-pagination, .official-pagination) .page-item.disabled .page-link {
+:is(.news-pagination, .official-pagination, .document-library-pagination) .page-item.disabled .page-link {
     border-color: #e7ece9;
     background: #f7f9f8;
     color: #89968f;
 }
-:is(.news-pagination, .official-pagination) .page-link:focus-visible {
+:is(.news-pagination, .official-pagination, .document-library-pagination) .page-link:focus-visible {
     outline: 3px solid var(--pa-secondary);
     outline-offset: 2px;
     box-shadow: none;
 }
 @media (max-width: 767.98px) {
-    :is(.news-pagination, .official-pagination) nav { padding: .875rem; }
-    :is(.news-pagination, .official-pagination) nav > small { width: 100%; text-align: center; }
-    :is(.news-pagination, .official-pagination) .page-link { min-width: 2.25rem; padding: .4rem .55rem; font-size: .875rem; }
+    :is(.news-pagination, .official-pagination, .document-library-pagination) nav { padding: .875rem; }
+    :is(.news-pagination, .official-pagination, .document-library-pagination) nav > small { width: 100%; text-align: center; }
+    :is(.news-pagination, .official-pagination, .document-library-pagination) .page-link { min-width: 2.25rem; padding: .4rem .55rem; font-size: .875rem; }
 }
-body.high-contrast .official-pagination .page-link {
+body.high-contrast :is(.official-pagination, .document-library-pagination) .page-link {
     background: #000 !important;
     border-color: #ff0 !important;
 }
-body.high-contrast .official-pagination .page-item.active .page-link {
+body.high-contrast :is(.official-pagination, .document-library-pagination) .page-item.active .page-link {
     background: #ff0 !important;
     color: #000 !important;
 }
-body.high-contrast .official-pagination .page-item.disabled .page-link {
+body.high-contrast :is(.official-pagination, .document-library-pagination) .page-item.disabled .page-link {
     color: #bfbfbf !important;
     border-color: #bfbfbf !important;
 }
-body.high-contrast .official-pagination nav > small {
+body.high-contrast :is(.official-pagination, .document-library-pagination) nav > small {
     color: #ff0 !important;
 }

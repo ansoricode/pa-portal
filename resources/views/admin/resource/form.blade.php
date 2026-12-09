@@ -20,6 +20,7 @@
             @csrf
             @if($item) @method('PUT') @endif
 
+            @php $selectedCategory = old('category', $item->category ?? ''); @endphp
             @foreach($def['fields'] as $f)
                 @php
                     $name = $f['name'];
@@ -32,8 +33,10 @@
                         $value = \Illuminate\Support\Carbon::parse($value)->format($type === 'date' ? 'Y-m-d' : 'Y-m-d\TH:i');
                     }
                     $invalid = $errors->has($name) ? 'is-invalid' : '';
+                    $visibleWhen = $f['visible_when'] ?? null;
+                    $isVisible = ! $visibleWhen || (string) $selectedCategory === (string) $visibleWhen['value'];
                 @endphp
-                <div class="mb-3">
+                <div class="mb-3" @if($visibleWhen) data-field-when="{{ $visibleWhen['field'] }}" data-field-value="{{ $visibleWhen['value'] }}" @unless($isVisible) hidden @endunless @endif>
                     <label class="form-label fw-semibold" for="f_{{ $name }}">{{ $f['label'] }}@if(str_contains($f['rules'] ?? '', 'required')) <span class="text-danger">*</span>@endif</label>
 
                     @if($type === 'text')
@@ -81,6 +84,9 @@
                     @elseif($type === 'select')
                         @php $options = isset($f['options_config']) ? config($f['options_config']) : $f['options']; @endphp
                         <select id="f_{{ $name }}" name="{{ $name }}" class="form-select {{ $invalid }}">
+                            @if(isset($f['placeholder']))
+                                <option value="" @selected((string) $value === '')>{{ $f['placeholder'] }}</option>
+                            @endif
                             @foreach($options as $k => $label)
                                 <option value="{{ $k }}" @selected((string) $value === (string) $k)>{{ $label }}</option>
                             @endforeach

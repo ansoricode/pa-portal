@@ -1,1 +1,6 @@
-@include('public.partials.doc-list', ['documents' => $documents, 'btnClass' => 'btn-pa-primary', 'btnText' => 'Lihat Daftar RUP'])
+@include('public.partials.transparency-document-library', [
+    'eyebrow' => 'Transparansi pengadaan',
+    'heading' => 'Jelajahi dokumen pengadaan',
+    'description' => 'Rencana Umum Pengadaan (RUP) dan dokumen pengadaan lainnya berdasarkan periode.',
+    'groupLabel' => 'jenis dokumen',
+])

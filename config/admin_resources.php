@@ -3,12 +3,14 @@
 use App\Models\Announcement;
 use App\Models\CourtSchedule;
 use App\Models\Document;
+use App\Models\FinancialReportCategory;
 use App\Models\Jurisdiction;
 use App\Models\LhkpnReport;
 use App\Models\News;
 use App\Models\Official;
 use App\Models\Page;
 use App\Models\PanggilanGhaib;
+use App\Models\SakipCategory;
 use App\Models\Shortcut;
 use App\Models\Slider;
 use App\Models\SurveyIndex;
@@ -166,14 +168,16 @@ return [
 
     'sakip_documents' => [
         'group' => 'Dokumen', 'label' => 'Dokumen SAKIP', 'icon' => 'bi-clipboard-data',
-        'model' => Document::class, 'fixed' => ['category' => 'sakip'],
-        'order' => ['sort_order', 'asc'], 'search' => ['title', 'period'],
+        'model' => Document::class, 'fixed' => ['category' => 'sakip'], 'with' => ['sakipCategory'],
+        'order' => ['sort_order', 'asc'], 'search' => ['title', 'period', 'sakipCategory.name'],
         'filters' => ['is_active' => ['label' => 'Status', 'options' => ['1' => 'Aktif', '0' => 'Nonaktif']]],
-        'hint' => 'Kelola tujuh jenis dokumen SAKIP. Unggah berkas atau isi tautan; dokumen tanpa berkas/tautan tetap tampil sebagai "Segera tersedia".',
-        'columns' => ['title' => 'Nama Dokumen', 'period' => 'Periode', 'sort_order' => 'Urutan', 'is_active' => 'Aktif'],
+        'hint' => 'Pilih kategori untuk mengelompokkan dokumen SAKIP. Dokumen tanpa berkas/tautan tetap tampil sebagai "Segera tersedia".',
+        'columns' => ['sakipCategory.name' => 'Kategori', 'title' => 'Nama Dokumen', 'period' => 'Periode', 'sort_order' => 'Urutan', 'is_active' => 'Aktif'],
         'fields' => [
+            ['name' => 'sakip_category_id', 'label' => 'Kategori SAKIP', 'type' => 'relation', 'model' => SakipCategory::class, 'label_column' => 'name', 'rules' => 'required|integer|exists:sakip_categories,id', 'help' => 'Kelola pilihannya melalui menu Kategori SAKIP.'],
             ['name' => 'title', 'label' => 'Nama Dokumen', 'type' => 'text', 'rules' => 'required|string|max:255'],
             ['name' => 'period', 'label' => 'Periode', 'type' => 'text', 'rules' => 'required|string|max:30', 'help' => 'Contoh: 2022–2026 atau 2025.'],
+            ['name' => 'year', 'label' => 'Tahun (untuk filter)', 'type' => 'number', 'rules' => 'nullable|integer|min:2000|max:2100'],
             ['name' => 'file_path', 'label' => 'Unggah Berkas', 'type' => 'file', 'rules' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,jpg,jpeg,png|max:20480'],
             ['name' => 'external_url', 'label' => 'atau Tautan Dokumen', 'type' => 'text', 'rules' => 'nullable|url|max:255', 'help' => 'Isi salah satu: unggah berkas atau tautan eksternal. Keduanya boleh dikosongkan untuk draf.'],
             ['name' => 'sort_order', 'label' => 'Urutan', 'type' => 'number', 'default' => 0, 'rules' => 'nullable|integer|min:0'],
@@ -181,14 +185,41 @@ return [
         ],
     ],
 
+    'sakip_categories' => [
+        'group' => 'Dokumen', 'label' => 'Kategori SAKIP', 'icon' => 'bi-tags',
+        'model' => SakipCategory::class, 'order' => ['sort_order', 'asc'],
+        'search' => ['name'],
+        'hint' => 'Kelola jenis dokumen pada halaman Transparansi > SAKIP. Menghapus kategori tidak menghapus dokumennya.',
+        'columns' => ['name' => 'Nama Kategori', 'sort_order' => 'Urutan'],
+        'fields' => [
+            ['name' => 'name', 'label' => 'Nama Kategori', 'type' => 'text', 'rules' => 'required|string|max:255', 'unique' => ['table' => 'sakip_categories']],
+            ['name' => 'sort_order', 'label' => 'Urutan', 'type' => 'number', 'default' => 0, 'rules' => 'nullable|integer|min:0'],
+        ],
+    ],
+
+    'financial_report_categories' => [
+        'group' => 'Dokumen', 'label' => 'Kategori Laporan Keuangan', 'icon' => 'bi-tags',
+        'model' => FinancialReportCategory::class, 'order' => ['sort_order', 'asc'],
+        'search' => ['name'],
+        'hint' => 'Kelola jenis laporan yang menjadi grup pada halaman Transparansi > Keuangan. Menghapus kategori tidak menghapus dokumennya.',
+        'columns' => ['name' => 'Nama Kategori', 'sort_order' => 'Urutan'],
+        'fields' => [
+            ['name' => 'name', 'label' => 'Nama Kategori', 'type' => 'text', 'rules' => 'required|string|max:255', 'unique' => ['table' => 'financial_report_categories']],
+            ['name' => 'sort_order', 'label' => 'Urutan', 'type' => 'number', 'default' => 0, 'rules' => 'nullable|integer|min:0'],
+        ],
+    ],
+
     'documents' => [
         'group' => 'Dokumen', 'label' => 'Dokumen & Laporan', 'icon' => 'bi-folder2-open',
-        'model' => Document::class, 'order' => ['category', 'asc'], 'search' => ['title', 'category', 'period'],
+        'model' => Document::class, 'with' => ['financialReportCategory', 'sakipCategory'], 'order' => ['category', 'asc'],
+        'search' => ['title', 'category', 'period', 'financialReportCategory.name', 'sakipCategory.name'],
         'filters' => ['category' => ['label' => 'Kategori', 'options_config' => 'portal.document_categories'], 'is_active' => ['label' => 'Status', 'options' => ['1' => 'Aktif', '0' => 'Nonaktif']]],
-        'hint' => 'SAKIP, laporan keuangan, RUP, SK panjar, prosedur berperkara, statistik, PPID, dan pengaduan. Dokumen tampil otomatis di halaman sesuai kategori.',
-        'columns' => ['category' => 'Kategori', 'title' => 'Judul', 'year' => 'Tahun', 'period' => 'Periode', 'is_active' => 'Aktif'],
+        'hint' => 'SAKIP, laporan keuangan, RUP, SK panjar, prosedur berperkara, statistik, PPID, dan pengaduan. Pilih kategori SAKIP atau laporan keuangan sesuai jenis dokumennya.',
+        'columns' => ['category' => 'Kategori', 'documentSubcategory' => 'Jenis Dokumen', 'title' => 'Judul', 'year' => 'Tahun', 'period' => 'Periode', 'is_active' => 'Aktif'],
         'fields' => [
-            ['name' => 'category', 'label' => 'Kategori', 'type' => 'select', 'options_config' => 'portal.document_categories', 'rules' => 'required|string|max:50'],
+            ['name' => 'category', 'label' => 'Kategori', 'type' => 'select', 'options_config' => 'portal.document_categories', 'placeholder' => '-- Pilih jenis dokumen --', 'rules' => 'required|string|max:50'],
+            ['name' => 'sakip_category_id', 'label' => 'Kategori SAKIP', 'type' => 'relation', 'model' => SakipCategory::class, 'label_column' => 'name', 'rules' => 'required_if:category,sakip|nullable|integer|exists:sakip_categories,id', 'help' => 'Wajib dipilih untuk dokumen SAKIP. Kelola pilihannya melalui menu Kategori SAKIP.', 'visible_when' => ['field' => 'category', 'value' => 'sakip']],
+            ['name' => 'financial_report_category_id', 'label' => 'Jenis Laporan Keuangan', 'type' => 'relation', 'model' => FinancialReportCategory::class, 'label_column' => 'name', 'rules' => 'required_if:category,keuangan|nullable|integer|exists:financial_report_categories,id', 'help' => 'Wajib dipilih untuk dokumen kategori Laporan Keuangan. Kelola pilihannya melalui menu Kategori Laporan Keuangan.', 'visible_when' => ['field' => 'category', 'value' => 'keuangan']],
             ['name' => 'title', 'label' => 'Judul Dokumen', 'type' => 'text', 'rules' => 'required|string|max:255'],
             ['name' => 'description', 'label' => 'Keterangan', 'type' => 'textarea', 'rules' => 'nullable|string|max:1000'],
             ['name' => 'year', 'label' => 'Tahun', 'type' => 'number', 'rules' => 'nullable|integer|min:2000|max:2100'],

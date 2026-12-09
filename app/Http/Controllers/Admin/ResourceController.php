@@ -12,6 +12,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -224,6 +225,17 @@ class ResourceController extends Controller
                 default => $f['rules'] ?? 'nullable',
             };
 
+            if (! empty($f['unique'])) {
+                $unique = Rule::unique($f['unique']['table'], $f['unique']['column'] ?? $f['name']);
+                if ($item) {
+                    $unique->ignore($item);
+                }
+                $rules[$f['name']] = [
+                    ...(is_array($rules[$f['name']]) ? $rules[$f['name']] : explode('|', $rules[$f['name']])),
+                    $unique,
+                ];
+            }
+
             if ($f['type'] === 'images') {
                 $rules[$f['name'].'.*'] = 'image|mimes:jpg,jpeg,png,webp|max:4096';
                 $rules['remove_'.$f['name']] = 'nullable|array';
@@ -232,6 +244,14 @@ class ResourceController extends Controller
         }
 
         $data = $request->validate($rules);
+
+        if ($def['key'] === 'documents' && ($data['category'] ?? null) !== 'keuangan') {
+            $data['financial_report_category_id'] = null;
+        }
+
+        if ($def['key'] === 'documents' && ($data['category'] ?? null) !== 'sakip') {
+            $data['sakip_category_id'] = null;
+        }
 
         foreach ($def['fields'] as $f) {
             $name = $f['name'];
@@ -248,7 +268,14 @@ class ResourceController extends Controller
                 }
 
                 if ($request->hasFile($name)) {
-                    $data[$name] = $request->file($name)->store("uploads/{$def['key']}", 'public');
+                    $storedPath = $request->file($name)->store("uploads/{$def['key']}", 'public');
+                    if ($storedPath === false) {
+                        throw ValidationException::withMessages([
+                            $name => 'Unggahan gagal disimpan. Periksa izin folder penyimpanan di server.',
+                        ]);
+                    }
+
+                    $data[$name] = $storedPath;
                     if ($item && $item->$name) {
                         Storage::disk('public')->delete($item->$name);
                     }

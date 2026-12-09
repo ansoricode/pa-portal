@@ -15,6 +15,12 @@
     <h1 class="h4 fw-bold mb-0"><i class="bi {{ $def['icon'] }} me-2" style="color:#056e4f"></i>{{ $def['label'] }}</h1>
     <div class="d-flex flex-wrap gap-2">
         @if($def['key'] === 'officials')<a href="{{ route('admin.officials.simtepa.index') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-download me-1"></i>Impor SIMTEPA</a>@endif
+        @if($def['key'] === 'documents' && auth()->user()->canManage('financial_report_categories'))
+            <a href="{{ route('admin.resource.index', 'financial_report_categories') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-tags me-1"></i>Kelola Kategori Keuangan</a>
+        @endif
+        @if(in_array($def['key'], ['documents', 'sakip_documents']) && auth()->user()->canManage('sakip_categories'))
+            <a href="{{ route('admin.resource.index', 'sakip_categories') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-tags me-1"></i>Kelola Kategori SAKIP</a>
+        @endif
         @if($canCreate)<a href="{{ route('admin.resource.create', $def['key']) }}" class="btn btn-sm btn-pa"><i class="bi bi-plus-lg me-1"></i>Tambah</a>@endif
     </div>
 </div>
@@ -85,7 +91,9 @@
                     @foreach($def['columns'] as $col => $label)
                         @php
                             $type = $fieldMap[$col]['type'] ?? 'text';
-                            $val = data_get($item, $col);
+                            $val = $col === 'documentSubcategory'
+                                ? ($item->category === 'sakip' ? $item->sakipCategory?->name : ($item->category === 'keuangan' ? $item->financialReportCategory?->name : null))
+                                : data_get($item, $col);
                         @endphp
                         <td>
                             @if($type === 'checkbox')

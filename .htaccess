@@ -1,0 +1,15 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /pa-portal/
+
+    # Arahkan URL utama langsung ke halaman login
+    RewriteRule ^$ public/login [R=302,L]
+
+    # Lewatkan request yang sudah menuju public
+    RewriteRule ^public/ - [L]
+
+    # Arahkan request lainnya ke folder public
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

@@ -1,8 +1,10 @@
 {{-- Filter daftar publik (GET). Opsi: $years (koleksi tahun), $showDate (bool), $paginator (untuk jumlah data) --}}
 @php
     $years = $years ?? collect();
+    $categories = $categories ?? collect();
     $showDate = $showDate ?? false;
-    $hasFilter = request()->filled('q') || request()->filled('tahun') || request()->filled('tanggal');
+    $showCategory = $showCategory ?? false;
+    $hasFilter = request()->filled('q') || request()->filled('tahun') || request()->filled('tanggal') || request()->filled('kategori');
 @endphp
 <form method="GET" action="{{ url()->current() }}" class="row g-2 align-items-end mb-3">
     @foreach(($hiddenFilters ?? []) as $name => $value)
@@ -18,6 +20,17 @@
             <select id="flt-tahun" name="tahun" class="form-select form-select-sm">
                 <option value="">Semua</option>
                 @foreach($years as $y)<option value="{{ $y }}" @selected((string) request('tahun') === (string) $y)>{{ $y }}</option>@endforeach
+            </select>
+        </div>
+    @endif
+    @if($showCategory && $categories->isNotEmpty())
+        <div class="col-6 col-md-3">
+            <label class="form-label small fw-semibold mb-1" for="flt-kategori">{{ ucfirst($categoryLabel ?? 'jenis laporan') }}</label>
+            <select id="flt-kategori" name="kategori" class="form-select form-select-sm">
+                <option value="">Semua jenis</option>
+                @foreach($categories as $category)
+                    <option value="{{ $category->id }}" @selected((string) request('kategori') === (string) $category->id)>{{ $category->name }}</option>
+                @endforeach
             </select>
         </div>
     @endif

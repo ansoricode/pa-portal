@@ -90,6 +90,16 @@
 <script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
 @stack('scripts')
 <script nonce="{{ $cspNonce ?? '' }}">
+    document.querySelectorAll('[data-field-when]').forEach(function (field) {
+        var source = document.getElementById('f_' + field.dataset.fieldWhen);
+        if (!source) return;
+        var updateVisibility = function () {
+            field.hidden = source.value !== field.dataset.fieldValue;
+        };
+        source.addEventListener('change', updateVisibility);
+        updateVisibility();
+    });
+
     // Perataan paragraf memakai kelas (ql-align-*), bukan style inline, agar lolos sanitizer HTML.
     Quill.register(Quill.import('attributors/class/align'), true);
 

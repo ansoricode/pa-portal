@@ -1,2 +1,7 @@
-<p class="text-secondary small mb-3">Daftar dan tautan dokumen minimal 5 (lima) tahun terakhir:</p>
-@include('public.partials.doc-list', ['documents' => $documents, 'btnClass' => 'btn-pa-primary', 'btnText' => 'Lihat Dokumen'])
+@include('public.partials.transparency-document-library', [
+    'eyebrow' => 'Transparansi kinerja',
+    'heading' => 'Jelajahi dokumen SAKIP',
+    'description' => 'Pilih jenis dokumen untuk melihat dokumen berdasarkan periode.',
+    'groupLabel' => 'jenis dokumen',
+    'showDocumentTitle' => true,
+])

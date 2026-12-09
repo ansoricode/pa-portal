@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasFileUrl;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Document extends Model
 {
@@ -12,6 +13,16 @@ class Document extends Model
     protected $guarded = [];
 
     protected $casts = ['is_active' => 'boolean'];
+
+    public function financialReportCategory(): BelongsTo
+    {
+        return $this->belongsTo(FinancialReportCategory::class);
+    }
+
+    public function sakipCategory(): BelongsTo
+    {
+        return $this->belongsTo(SakipCategory::class);
+    }
 
     public function scopeCategory($query, string $category)
     {
