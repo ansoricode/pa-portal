@@ -76,7 +76,7 @@
         const button = form.querySelector('button');
         button.disabled = true;
         try {
-            const response = await fetch(form.action, {method: 'POST', body: new FormData(form), headers: {'Accept': 'application/json'}});
+            const response = await fetch(form.getAttribute('action'), {method: 'POST', body: new FormData(form), headers: {'Accept': 'application/json'}});
             if (!response.ok) throw new Error('Pemanggilan gagal. Periksa status antrean dan muat ulang halaman.');
             const result = await response.json();
             status.textContent = result.announcement;
