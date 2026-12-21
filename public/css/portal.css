@@ -1066,6 +1066,77 @@ body.high-contrast .document-library-empty { background: #000 !important; border
 body.high-contrast .document-library :is(h3, p, span, i, a) { color: #ff0 !important; }
 body.high-contrast .document-library-period { border-color: #ff0 !important; }
 
+.hearing-schedule-filter {
+    padding: 1.25rem;
+    border: 1px solid #dcece3;
+    border-radius: .9rem;
+    background: linear-gradient(120deg, #f1f8f4, #fafcf9);
+}
+.hearing-schedule-filter-heading { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.1rem; }
+.hearing-schedule-icon { display: grid; flex: none; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: .7rem; background: #e2f1e8; color: var(--pa-primary); font-size: 1.2rem; }
+.hearing-schedule-filter-heading h3,
+.hearing-schedule-list-heading h3 { color: #173c2e; }
+.hearing-schedule-filter-heading p,
+.hearing-schedule-list-heading p { color: #526a5e; font-size: .85rem; }
+.hearing-schedule-filter form { margin-bottom: .65rem !important; }
+.hearing-schedule-filter > p { margin-bottom: 0 !important; }
+.hearing-schedule-updated { display: flex; align-items: baseline; gap: .5rem; margin: 1rem 0 0; color: #526a5e; font-size: .85rem; }
+.hearing-schedule-updated i { color: var(--pa-primary); }
+.hearing-schedule-warning { display: flex; align-items: baseline; gap: .6rem; margin-top: 1rem; padding: .8rem 1rem; border: 1px solid #eed39c; border-radius: .7rem; background: #fff8e9; color: #75510a; font-size: .9rem; }
+.hearing-schedule-list-heading { display: flex; align-items: end; justify-content: space-between; gap: .75rem; margin: 1.5rem 0 .75rem; }
+.hearing-schedule-scroll-hint { display: none; flex: none; color: #62756b; font-size: .75rem; }
+.hearing-schedule-table-wrap { border: 1px solid #dce7e1; border-radius: .85rem; background: #fff; box-shadow: 0 .25rem .8rem rgba(3, 77, 55, .05); }
+.hearing-schedule-table-wrap:focus-visible { outline: 3px solid var(--pa-secondary); outline-offset: 2px; }
+.hearing-schedule-table { min-width: 720px; margin-bottom: 0; font-size: .88rem; }
+.hearing-schedule-table thead th { padding: .85rem; border-bottom: 1px solid #c8ddd0; background: #e8f4ed; color: #173c2e; white-space: nowrap; }
+.hearing-schedule-table tbody td { padding: .85rem; color: #385448; overflow-wrap: anywhere; }
+.hearing-schedule-table tbody tr:last-child td { border-bottom: 0; }
+.hearing-schedule-table .hearing-schedule-number { color: #6b7b72; }
+.hearing-schedule-table .hearing-schedule-date { white-space: nowrap; }
+.hearing-schedule-table .hearing-schedule-case { color: var(--pa-primary-dark); font-weight: 700; }
+.hearing-schedule-footer { margin-top: 1.5rem; }
+@media (max-width: 767.98px) {
+    .hearing-schedule-filter { padding: 1rem; }
+    .hearing-schedule-scroll-hint { display: inline; }
+    .hearing-schedule-footer .btn { width: 100%; }
+}
+body.high-contrast .hearing-schedule :is(.hearing-schedule-filter, .hearing-schedule-icon, .hearing-schedule-warning, .hearing-schedule-table-wrap) { background: #000 !important; border-color: #ff0 !important; color: #ff0 !important; }
+body.high-contrast .hearing-schedule :is(h3, p, span, i, strong) { color: #ff0 !important; }
+body.high-contrast .hearing-schedule-table { --bs-table-bg: #000; --bs-table-color: #ff0; --bs-table-hover-bg: #222; --bs-table-hover-color: #ff0; }
+body.high-contrast .hearing-schedule-table :is(th, td) { background: #000 !important; border-color: #ff0 !important; color: #ff0 !important; }
+
+.hearing-queue-page { max-width: 70rem; }
+.hearing-queue-heading { max-width: 45rem; }
+.hearing-queue-heading p { color: #526a5e; }
+.hearing-queue-eyebrow { color: var(--pa-primary); font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.hearing-queue-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+.hearing-queue-steps > div { display: flex; align-items: center; gap: .7rem; padding: 1rem; border: 1px solid #dcece3; border-radius: .85rem; background: #f1f8f4; font-size: .88rem; font-weight: 600; }
+.hearing-queue-steps strong { display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--pa-primary); color: #fff; }
+.hearing-queue-card { padding: 1.5rem; border: 1px solid #dce7e1; border-radius: 1rem; background: #fff; box-shadow: 0 .4rem 1.25rem rgba(3, 77, 55, .06); }
+.hearing-queue-receipt { max-width: 42rem; }
+.hearing-queue-receipt-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: .8rem; background: #e6f3ef; color: var(--pa-primary); font-size: 1.5rem; }
+.hearing-queue-details { margin: 0; border-top: 1px solid #e4ece8; }
+.hearing-queue-details > div { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid #e4ece8; }
+.hearing-queue-details dt { color: #63736c; font-weight: 500; }
+.hearing-queue-details dd { margin: 0; text-align: right; font-weight: 700; overflow-wrap: anywhere; }
+.hearing-queue-qr { max-width: 100%; }
+.hearing-queue-code { overflow-wrap: anywhere; color: #034d37; font-weight: 700; }
+@media (max-width: 575.98px) {
+    .hearing-queue-steps { grid-template-columns: 1fr; }
+    .hearing-queue-steps > div { padding: .7rem; }
+    .hearing-queue-card { padding: 1.1rem; }
+    .hearing-queue-details > div { flex-direction: column; gap: .2rem; }
+    .hearing-queue-details dd { text-align: left; }
+}
+@media print {
+    body:has(.hearing-queue-receipt) * { visibility: hidden !important; }
+    body .hearing-queue-receipt, body .hearing-queue-receipt * { visibility: visible !important; }
+    body .hearing-queue-receipt { position: absolute; top: 0; left: 0; width: 100%; border: 0; box-shadow: none; }
+    body .hearing-queue-receipt .hearing-queue-actions, body .hearing-queue-receipt .hearing-queue-actions * { visibility: hidden !important; }
+}
+body.high-contrast .hearing-queue-page :is(.hearing-queue-card, .hearing-queue-steps > div, .hearing-queue-receipt-icon) { background: #000 !important; border-color: #ff0 !important; color: #ff0 !important; }
+body.high-contrast .hearing-queue-page :is(h1, h2, p, label, dt, dd, code, span) { color: #ff0 !important; }
+
 .lhkpn-report-tabs .nav-link {
     border: 1px solid #d7e5dd;
     background: #f5f9f6;

@@ -183,6 +183,9 @@
                                 @foreach(($navPages[$key] ?? collect()) as $p)
                                     <li><a class="dropdown-item py-2" href="{{ route('page.show', [$key, $p->slug]) }}">{{ $p->title }}</a></li>
                                 @endforeach
+                                @if($key === 'layanan-hukum' && config('services.sipp_queue.enabled'))
+                                    <li><a class="dropdown-item py-2" href="{{ route('hearing-queue.index') }}">Pendaftaran Antrean Sidang</a></li>
+                                @endif
                             </ul>
                         </li>
                     @endforeach

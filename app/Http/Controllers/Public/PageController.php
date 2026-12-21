@@ -11,6 +11,7 @@ use App\Models\Official;
 use App\Models\Page;
 use App\Models\PanggilanGhaib;
 use App\Models\SakipCategory;
+use App\Models\Setting;
 use App\Models\SurveyIndex;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -235,17 +236,30 @@ class PageController extends Controller
         $date = (string) $request->query('tanggal', '');
         $validDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) && strtotime($date) !== false ? $date : null;
 
+        $manualSchedules = DB::table('court_schedules')
+            ->select('id', 'hearing_date', 'case_number', 'agenda', 'courtroom')
+            ->selectRaw('0 as source_order');
+        $sippSchedules = DB::table('sipp_court_schedules')
+            ->select('id', 'hearing_date', 'case_number', 'agenda', 'courtroom')
+            ->selectRaw('1 as source_order');
+
         $schedules = CourtSchedule::query()
+            ->fromSub($manualSchedules->unionAll($sippSchedules), 'court_schedules')
             ->when($validDate,
                 fn ($q) => $q->whereDate('hearing_date', $validDate),
                 fn ($q) => $q->whereDate('hearing_date', '>=', today()))
             ->when($like, fn ($q) => $q->where(fn ($w) => $w->where('case_number', 'like', $like)
                 ->orWhere('agenda', 'like', $like)->orWhere('courtroom', 'like', $like)))
-            ->orderBy('hearing_date')->orderBy('id')
+            ->orderBy('hearing_date')->orderBy('source_order')->orderBy('id')
             ->paginate(15)
             ->withQueryString();
 
-        return ['schedules' => $schedules, 'showDate' => true];
+        return [
+            'schedules' => $schedules,
+            'showDate' => true,
+            'sippSyncedAt' => Setting::get('sipp_schedule_synced_at'),
+            'sippSyncStatus' => Setting::get('sipp_schedule_sync_status'),
+        ];
     }
 
     protected function summons(Request $request): array

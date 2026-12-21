@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ComplianceController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FooterController;
+use App\Http\Controllers\Admin\HearingQueueController as AdminHearingQueueController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\ResourceController;
 use App\Http\Controllers\Admin\SecurityController;
@@ -12,15 +13,18 @@ use App\Http\Controllers\Admin\SimtepaImportController;
 use App\Http\Controllers\Admin\TwoFactorChallengeController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Public\AnnouncementController;
+use App\Http\Controllers\Public\HearingQueueController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\NewsController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\Public\SurveyController;
 use App\Http\Middleware\CountVisit;
+use App\Http\Middleware\EnsureHearingQueueEnabled;
 use App\Http\Middleware\EnsureSecurity;
 use App\Http\Middleware\RequirePermission;
 use App\Http\Middleware\RestrictAdminIp;
+use App\Http\Middleware\RestrictHearingClerk;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Support\Facades\Route;
 
@@ -41,9 +45,13 @@ Route::middleware(SecurityHeaders::class)->group(function () use ($loginPath, $a
         Route::get($loginPath.'/verifikasi', [TwoFactorChallengeController::class, 'show'])->name('admin.2fa.challenge');
         Route::post($loginPath.'/verifikasi', [TwoFactorChallengeController::class, 'verify'])->middleware('throttle:20,1')->name('admin.2fa.verify');
 
-        Route::prefix($adminPath)->middleware(['auth', EnsureSecurity::class])->name('admin.')->group(function () {
+        Route::prefix($adminPath)->middleware(['auth', EnsureSecurity::class, RestrictHearingClerk::class])->name('admin.')->group(function () {
             Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
             Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+            Route::middleware([EnsureHearingQueueEnabled::class, RequirePermission::class.':hearing_queue'])->group(function () {
+                Route::get('antrean-sidang', [AdminHearingQueueController::class, 'index'])->name('hearing-queue.index');
+                Route::post('antrean-sidang/{id}', [AdminHearingQueueController::class, 'update'])->whereNumber('id')->name('hearing-queue.update');
+            });
 
             // Akun & keamanan pribadi
             Route::get('akun', [AuthController::class, 'account'])->name('account');
@@ -105,6 +113,13 @@ Route::middleware(SecurityHeaders::class)->group(function () use ($loginPath, $a
     */
     Route::middleware(CountVisit::class)->group(function () {
         Route::get('/', [HomeController::class, 'index'])->name('home');
+        Route::middleware(EnsureHearingQueueEnabled::class)->prefix('antrean-sidang')->name('hearing-queue.')->group(function () {
+            Route::get('/', [HearingQueueController::class, 'index'])->name('index');
+            Route::post('/daftar', [HearingQueueController::class, 'register'])->middleware('throttle:10,1')->name('register');
+            Route::post('/cari-bukti', [HearingQueueController::class, 'lookup'])->middleware('throttle:10,1')->name('lookup');
+            Route::get('/bukti', [HearingQueueController::class, 'receipt'])->name('receipt');
+            Route::post('/check-in', [HearingQueueController::class, 'checkIn'])->middleware('throttle:10,1')->name('check-in');
+        });
 
         Route::get('/berita', [NewsController::class, 'index'])->name('news.index');
         Route::get('/berita/{slug}', [NewsController::class, 'show'])->name('news.show');

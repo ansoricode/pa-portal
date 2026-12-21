@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'sipp_schedule' => [
+        'url' => env('SIPP_SCHEDULE_API_URL'),
+        'token' => env('SIPP_SCHEDULE_API_TOKEN'),
+    ],
+
+    'sipp_queue' => [
+        'url' => env('SIPP_QUEUE_API_URL') ?: str_replace('/jadwal-sidang', '/verifikasi-antrian', (string) env('SIPP_SCHEDULE_API_URL', '')),
+        'enabled' => env('SIPP_QUEUE_ENABLED', env('APP_ENV') === 'local'),
+    ],
+
 ];

@@ -21,6 +21,23 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Sinkronisasi jadwal SIPP
+
+Portal dapat menyinkronkan jadwal SIPP setiap jam, dari hari ini sampai 30 hari ke depan. Jadwal yang diinput manual tetap terpisah. Jika sinkronisasi gagal, data SIPP terakhir tetap ditampilkan bersama peringatan.
+
+1. Terapkan API `api/v1/jadwal-sidang` dengan dukungan `page`, `has_more`, `jadwal_id`, dan `perkara_id` pada SIPP. API harus dilindungi Bearer token dan menggunakan HTTPS di produksi.
+2. Atur `SIPP_SCHEDULE_API_URL` dan `SIPP_SCHEDULE_API_TOKEN` di environment portal. Token yang sama harus tersedia sebagai `SIPP_SCHEDULE_API_TOKEN` di environment PHP-FPM SIPP. Jangan menyimpan token di repositori.
+3. Jalankan migrasi dan `php artisan sipp:sync-schedules` untuk sinkronisasi pertama. API membatasi 100 jadwal per halaman; sinkronisasi berhenti dengan kesalahan jika satu tanggal melebihi 2.000 jadwal.
+4. Jalankan scheduler Laravel setiap menit melalui cron dengan PHP yang kompatibel:
+
+   ```cron
+   * * * * * cd /path/to/pa-portal && /path/to/php artisan schedule:run >> /dev/null 2>&1
+   ```
+
+HTTP hanya diizinkan untuk `localhost` atau loopback di environment `local`/`testing`. Setelah deployment, pastikan server portal diizinkan mengakses API SIPP dan pantau log jika sinkronisasi gagal.
+
+Panduan langkah demi langkah untuk deployment, cron, dan rotasi token: [Panduan produksi SIPP](PANDUAN-PRODUKSI-SIPP.md).
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.

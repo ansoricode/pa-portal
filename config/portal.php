@@ -113,8 +113,9 @@ return [
     'csp_report_only' => env('CSP_REPORT_ONLY', false),
 
     'roles' => [
-        'superadmin' => ['label' => 'Super Admin',          'resources' => '*', 'settings' => true,  'users' => true,  'logs' => true],
-        'admin' => ['label' => 'Admin Konten',         'resources' => '*', 'settings' => true,  'users' => false, 'logs' => false],
+        'superadmin' => ['label' => 'Super Admin',          'resources' => '*', 'settings' => true,  'users' => true,  'logs' => true, 'hearing_queue' => true],
+        'admin' => ['label' => 'Admin Konten',         'resources' => '*', 'settings' => true,  'users' => false, 'logs' => false, 'hearing_queue' => true],
+        'panitera_pengganti' => ['label' => 'Panitera Pengganti', 'resources' => [], 'settings' => false, 'users' => false, 'logs' => false, 'hearing_queue' => true],
         'editor' => ['label' => 'Editor Berita & Beranda', 'resources' => ['news', 'announcements', 'sliders', 'shortcuts', 'pages', 'sakip_documents', 'sakip_categories'], 'settings' => false, 'users' => false, 'logs' => false],
         'operator' => ['label' => 'Operator Kepaniteraan/Kesekretariatan', 'resources' => ['court_schedules', 'panggilan_ghaib', 'documents', 'procedures', 'sakip_documents', 'sakip_categories', 'financial_report_categories', 'jurisdictions', 'officials', 'lhkpn_reports', 'survey_indices'], 'settings' => false, 'users' => false, 'logs' => false],
     ],
