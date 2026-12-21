@@ -137,6 +137,16 @@ class HearingQueueTest extends TestCase
         $this->get(route('hearing-queue.index'))->assertNotFound();
     }
 
+    public function test_camera_is_allowed_only_on_the_queue_registration_page(): void
+    {
+        $this->get(route('hearing-queue.index'))->assertOk()
+            ->assertHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()')
+            ->assertSee('Scan QR dengan kamera');
+
+        $this->get(route('home'))->assertOk()
+            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+    }
+
     public function test_checkin_is_idempotent_and_unavailable_before_the_hearing_date(): void
     {
         Http::preventStrayRequests();

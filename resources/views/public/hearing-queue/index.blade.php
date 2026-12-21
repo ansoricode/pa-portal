@@ -56,7 +56,7 @@
         <div class="col-lg-5">
             <section class="hearing-queue-card h-100">
                 <h2 class="h5 fw-bold text-pa-primary">Sudah mendaftar?</h2>
-                <p class="text-secondary small">Masukkan kode pada bukti untuk melihat atau mencetak ulang bukti, atau melakukan check-in pada hari sidang.</p>
+                <p class="text-secondary small">Masukkan kode untuk melihat bukti, atau pindai QR pada bukti untuk check-in pada hari sidang.</p>
                 <form action="{{ route('hearing-queue.lookup') }}" method="POST" class="mb-4">
                     @csrf
                     <label class="form-label fw-semibold" for="receipt_code">Kode bukti</label>
@@ -67,6 +67,13 @@
                     @csrf
                     <label class="form-label fw-semibold" for="checkin_code">Kode untuk check-in</label>
                     <input class="form-control mb-3" id="checkin_code" name="code" minlength="48" maxlength="48" autocomplete="off" required>
+                    <button class="btn btn-outline-success w-100 mb-3" id="start-queue-scanner" type="button"><i class="bi bi-qr-code-scan me-1" aria-hidden="true"></i> Scan QR dengan kamera</button>
+                    <div id="queue-scanner" class="mb-3" hidden>
+                        <video id="queue-scanner-video" class="hearing-queue-scanner-video" autoplay muted playsinline aria-label="Pratinjau kamera pemindai QR"></video>
+                        <p class="small text-secondary mt-2 mb-2">Arahkan kamera ke QR pada bukti pendaftaran.</p>
+                        <button class="btn btn-sm btn-outline-secondary" id="stop-queue-scanner" type="button">Tutup kamera</button>
+                    </div>
+                    <p id="queue-scanner-status" class="small text-secondary" role="status" aria-live="polite"></p>
                     <button class="btn btn-pa-primary w-100" type="submit">Check-in hari ini</button>
                 </form>
                 <p class="small text-secondary mt-3 mb-0">Kode dan QR bersifat pribadi. Jangan membagikannya kepada orang lain.</p>
@@ -76,16 +83,6 @@
 </div>
 @endsection
 @push('scripts')
-<script nonce="{{ $cspNonce ?? '' }}">
-    function applyScannedQueueCode() {
-        const fragment = location.hash.slice(1);
-        if (/^[A-Za-z0-9]{48}$/.test(fragment)) {
-            document.getElementById('checkin_code').value = fragment;
-            history.replaceState(null, '', location.pathname + location.search);
-            document.getElementById('checkin_code').focus();
-        }
-    }
-    window.addEventListener('hashchange', applyScannedQueueCode);
-    applyScannedQueueCode();
-</script>
+<script src="{{ asset('js/vendor/jsQR-1.4.0.js') }}"></script>
+<script src="{{ asset('js/hearing-queue.js') }}?v={{ filemtime(public_path('js/hearing-queue.js')) }}"></script>
 @endpush

@@ -55,6 +55,8 @@ Setelah uji pendaftaran, cetak/QR, check-in dan status kedua pihak, uji pemanggi
 
 QR mengikuti alamat portal yang digunakan saat membuka bukti. Alamat `localhost` pada komputer tidak menunjuk server portal ketika dipindai dengan HP lain. Untuk uji lintas perangkat, buka kembali bukti melalui alamat portal yang bisa dijangkau HP dan gunakan koneksi yang aman; di produksi gunakan domain HTTPS yang benar.
 
+Pemindai QR di halaman antrean memakai kamera hanya setelah pengguna memberi izin dan membaca gambar di browser menggunakan jsQR 1.4.0 yang disimpan di `public/js/vendor` beserta lisensinya; gambar tidak dikirim ke layanan lain. Pastikan domain portal menggunakan HTTPS dengan sertifikat tepercaya, serta proxy atau web server tidak menambahkan `Permissions-Policy` yang memblokir kamera. Izin kamera portal hanya diberikan pada halaman pendaftaran antrean; perangkat tetap harus meminta persetujuan pengguna. Uji pemindaian dan penolakan izin di HP Android dan iPhone sebelum peluncuran; pengguna tetap dapat memasukkan kode secara manual.
+
 ## 3. Buat dan pasang token produksi
 
 1. Pada terminal yang aman, buat token acak baru:
